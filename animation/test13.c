@@ -4,14 +4,14 @@
 #include<time.h>
 #include<stdlib.h>
 #include<limits.h>
-#define GRID_ROWS 7
-#define GRID_COLS 7
+#define GRID_ROWS 17
+#define GRID_COLS 17
 #define GRID_CELLS (GRID_ROWS * GRID_COLS)
 #define ALIVE '*'
 #define DEAD '.'
 #define TIME (useconds_t) 10000
 //#define DEBUG
-#define DEBUGTIMES
+//#define DEBUGTIMES
 typedef char grid_t[GRID_COLS][GRID_ROWS];
 
 void
@@ -56,7 +56,7 @@ unsigned
 count_cells (grid_t grid, char state_to_check)
 {
 
-  unsigned ret = GRID_CELLS;
+  unsigned ret = 0;
 
   for (int y = 0; y < GRID_ROWS; y++)
     {
@@ -64,7 +64,7 @@ count_cells (grid_t grid, char state_to_check)
 	{
 	  if (grid[x][y] == state_to_check)
 	    {
-	      ret--;
+	      ret++;
 	    }
 	}
     }
@@ -82,7 +82,7 @@ randomize_grid (grid_t grid, char* symbols_table)
 
   if(times % 2 == 0){
  
-  while ((count_remainings (grid, current_state)) != 0)
+  while ((count_cells (grid, DEAD)) > 0)
     {
 
       unsigned x = (rand () % GRID_COLS);
@@ -115,10 +115,10 @@ randomize_grid (grid_t grid, char* symbols_table)
 	}
   } else {
 	
-	while ((count_remainings (grid, DEAD)) != 0)
+	while ((count_cells (grid, DEAD)) < GRID_CELLS)
     {
 
-      unsigned x = (rand () % GGRID_COLS);
+      unsigned x = (rand () % GRID_COLS);
 
       unsigned y = (rand () % GRID_ROWS);
 
