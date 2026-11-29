@@ -53,7 +53,7 @@ SKIPCLEAR:
 }
 
 unsigned
-count_remainings (grid_t grid, char state_to_check)
+count_cells (grid_t grid, char state_to_check)
 {
 
   unsigned ret = GRID_CELLS;
@@ -85,18 +85,10 @@ randomize_grid (grid_t grid, char* symbols_table)
   while ((count_remainings (grid, current_state)) != 0)
     {
 
-      unsigned x = (rand () % INT_MAX);
+      unsigned x = (rand () % GRID_COLS);
 
-      if (x >= GRID_COLS)
-	{
-	  x = x % GRID_COLS;
-	}
-      unsigned y = (rand () % INT_MAX);
+      unsigned y = (rand () % GRID_ROWS);
 
-      if (y >= GRID_ROWS)
-	{
-	  y = y % GRID_ROWS;
-	}
 
 #ifdef DEBUG
       printf ("x = %ld\ny = %ld\nremainings = %d\n",
@@ -126,18 +118,9 @@ randomize_grid (grid_t grid, char* symbols_table)
 	while ((count_remainings (grid, DEAD)) != 0)
     {
 
-      unsigned x = (rand () % INT_MAX);
+      unsigned x = (rand () % GGRID_COLS);
 
-      if (x >= GRID_COLS)
-	{
-	  x = x % GRID_COLS;
-	}
-      unsigned y = (rand () % INT_MAX);
-
-      if (y >= GRID_ROWS)
-	{
-	  y = y % GRID_ROWS;
-	}
+      unsigned y = (rand () % GRID_ROWS);
 
 #ifdef DEBUG
       printf ("x = %ld\ny = %ld\nremainings = %d\n",
