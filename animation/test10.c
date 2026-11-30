@@ -9,7 +9,7 @@
 #define GRID_CELLS (GRID_ROWS * GRID_COLS)
 #define ALIVE '*'
 #define DEAD '.'
-#define TIME (useconds_t) 1000
+#define TIME (useconds_t) 100000
 //#define DEBUG
 
 typedef char grid_t[GRID_COLS][GRID_ROWS];

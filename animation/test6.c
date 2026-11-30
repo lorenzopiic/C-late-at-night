@@ -44,7 +44,7 @@ void animate_column_lr(grid_t grid,int x_reps){
    	grid[x_copy][0] = ALIVE;
     display_grid(grid);
    	init_grid(grid,DEAD);
-      usleep(1000);
+      usleep(100000);
    
    }
         return;
