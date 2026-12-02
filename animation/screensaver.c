@@ -5,16 +5,21 @@
 #include<stdlib.h>
 #include<limits.h>
 #include<sys/ioctl.h>
-#define GRID_ROWS 17
-#define GRID_COLS 17
-#define GRID_CELLS (GRID_ROWS * GRID_COLS)
+
+#define GRID_COLS ( get_grid_cols_SIZE())
+#define GRID_ROWS ( get_grid_rows_SIZE())
+
 #define ALIVE '*'
 #define DEAD '.'
 #define TIME (useconds_t) 10000
+
+
 //#define DEBUG
 //#define DEBUGTIMES
+
 typedef char grid_t[GRID_COLS][GRID_ROWS];
 
+	
 void
 init_grid (grid_t grid, char state)
 {
@@ -146,13 +151,22 @@ int
 main (void)
 {
   grid_t buf;
-  winsize* myWindow = malloc(*myWindow); 
+
+struct winsize* myWindow = malloc(sizeof(*myWindow)); 
+  
   if(myWindow == NULL){ return EXIT_FAILURE; }
 
-    int ret = 0; 
+  int ret = 0; 
+ 
+  ret = ioctl(STDIN_FILENO,TIOCGWINSZ,myWindow); 
 
-    ret = ioctl(STDOUT_FILENO, 
-  srand (time (NULL));
+
+
+#ifdef DEBUG_WINSIZE
+  fprintf(stderr,"ret >>> %d\ncurrent_row >>> %d\ncurrent_col >>> %d\n",
+		  				ret, myWindow->ws_row, myWindow->ws_col); 
+#endif
+  /* srand (time (NULL));
 
   init_grid (buf, DEAD);
   int counter = 0;
@@ -166,6 +180,6 @@ main (void)
       randomize_grid (buf, symbols);	  
       counter++;
     }
-
+*/
   return 0;
  }
