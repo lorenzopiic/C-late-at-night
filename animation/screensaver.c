@@ -17,34 +17,39 @@
 //#define DEBUG
 //#define DEBUGTIMES
 
-typedef char grid_t[GRID_COLS][GRID_ROWS];
+typedef struct{
+	unsigned cols; 
+	unsigned rows; 
+	char * cells; 
+}grid_t; 
 
 	
-void
-init_grid (grid_t grid, char state)
-{
-  for (unsigned y = 0; y < GRID_ROWS; y++)
-    {
-      for (unsigned x = 0; x < GRID_COLS; x++)
-	{
-	  grid[x][y] = state;
+int init_grid (grid_t* grid){
+
+	grid->cols = GRID_COLS; 
+	grid->rows = GRID_ROWS;
+
+	grid->cells = malloc(sizeof(char)* GRID_CELLS);
+	if(grid->cells != NULL){	
+		for(unsigned i = 0; i<GRID_CELLS; i++){
+			grid->cells[i] = ALIVE
+		}
+	} else {
+		perror("Memory Allocation error...\n");
+		grid->cells = NULL; 
+		free(grid); 
+		grid = NULL; 
+		return -1; 		
 	}
-    }
 }
 
-void
-display_grid (grid_t grid)
-{
+void display_grid (grid_t grid){
 #ifdef DEBUG
   goto SKIPCLEAR;
 #endif
-#ifdef DEBUGTIMES
-  puts("\n"); 
-  goto SKIPCLEAR; 
- #endif
   printf ("\033[H\033[2J\033[3J");
 SKIPCLEAR:
-  for (unsigned y = 0; y < GRID_ROWS; y++)
+  for (unsigned  = 0; y < GRID_ROWS; y++)
     {
       for (unsigned x = 0; x < GRID_COLS; x++)
 	{
@@ -73,7 +78,7 @@ count_cells (grid_t grid, char state_to_check)
 	      ret++;
 	    }
 	}
-    }
+ }
   return ret;
 }
 
@@ -147,39 +152,15 @@ randomize_grid (grid_t grid, char* symbols_table)
   return;
 }
 
-int
-main (void)
-{
-  grid_t buf;
+int main (void) {
 
-struct winsize* myWindow = malloc(sizeof(*myWindow)); 
+	grid_t* gridPtr = malloc(sizeof(*gridPtr));
+	
+	init_grid(gridPtr); 
+
+	if(gridPtr == NULL){
+		return EXIT_FAILURE; 
+	}
   
-  if(myWindow == NULL){ return EXIT_FAILURE; }
-
-  int ret = 0; 
- 
-  ret = ioctl(STDIN_FILENO,TIOCGWINSZ,myWindow); 
-
-
-
-#ifdef DEBUG_WINSIZE
-  fprintf(stderr,"ret >>> %d\ncurrent_row >>> %d\ncurrent_col >>> %d\n",
-		  				ret, myWindow->ws_row, myWindow->ws_col); 
-#endif
-  /* srand (time (NULL));
-
-  init_grid (buf, DEAD);
-  int counter = 0;
-
-  char current_state = '0';
-	
-  char symbols[10] = {'0','1','2','3','4','5','6','7','8','9'};
-	
-  while (counter < 10)
-    {
-      randomize_grid (buf, symbols);	  
-      counter++;
-    }
-*/
-  return 0;
+	return 0;
  }
