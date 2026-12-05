@@ -6,9 +6,13 @@
 #include<limits.h>
 #include<sys/ioctl.h>
 
+unsigned get_grid_cols_SIZE(void);
+unsigned get_grid_rows_SIZE(void);
+
 #define GRID_COLS ( get_grid_cols_SIZE())
 #define GRID_ROWS ( get_grid_rows_SIZE())
 
+#define GRID_CELLS (GRID_COLS * GRID_ROWS)
 #define ALIVE '*'
 #define DEAD '.'
 #define TIME (useconds_t) 10000
@@ -17,13 +21,47 @@
 //#define DEBUG
 //#define DEBUGTIMES
 
+
 typedef struct{
 	unsigned cols; 
 	unsigned rows; 
 	char * cells; 
 }grid_t; 
 
+unsigned get_grid_cols_SIZE(void){
 	
+   	int check= 0; 
+ 	unsigned ret = 0; 
+	
+	struct winsize ws; 
+	
+	check = ioctl(STDIN_FILENO,TIOCGWINSZ,&ws);
+	if(check == -1)	{
+		fprintf(stderr,"Error occurred calling ioctl...\n"); 
+		return -1; 	
+	} 
+		ret = ws.ws_col; 
+
+ return ret;  
+}
+
+unsigned get_grid_rows_SIZE(void){
+	
+   	int check= 0; 
+ 	unsigned ret = 0; 
+	
+	struct winsize ws; 
+	
+	check = ioctl(STDIN_FILENO,TIOCGWINSZ,&ws);
+	if(check == -1)	{
+		fprintf(stderr,"Error occurred calling ioctl...\n"); 
+		return -1; 	
+	} 
+		ret = ws.ws_row;  
+
+ return ret;  
+}
+
 int init_grid (grid_t* grid){
 
 	grid->cols = GRID_COLS; 
@@ -32,7 +70,7 @@ int init_grid (grid_t* grid){
 	grid->cells = malloc(sizeof(char)* GRID_CELLS);
 	if(grid->cells != NULL){	
 		for(unsigned i = 0; i<GRID_CELLS; i++){
-			grid->cells[i] = ALIVE
+			grid->cells[i] = ALIVE;
 		}
 	} else {
 		perror("Memory Allocation error...\n");
@@ -43,29 +81,26 @@ int init_grid (grid_t* grid){
 	}
 }
 
-void display_grid (grid_t grid){
+char get_cell_state(char* grid,unsigned x, unsigned y){
+	return grid[y * GRID_COLS + x];	
+}
+
+void display_grid (grid_t* grid){
 #ifdef DEBUG
   goto SKIPCLEAR;
 #endif
   printf ("\033[H\033[2J\033[3J");
 SKIPCLEAR:
-  for (unsigned  = 0; y < GRID_ROWS; y++)
-    {
-      for (unsigned x = 0; x < GRID_COLS; x++)
-	{
-	  if (x == 0)
-	    {
-	      printf ("\t\t\t\t");
-	    }
-	  printf ("%c ", grid[x][y]);
+	for(unsigned i = 0; i< GRID_ROWS;i++){
+		for(unsigned j = 0; j<GRID_COLS; j++){
+			fprintf(stdout,"%c ", get_cell_state(grid->cells,i,j)); 
+		}
 	}
-      printf ("\n");
-    }
+	printf("\n"); 
 }
 
-unsigned
-count_cells (grid_t grid, char state_to_check)
-{
+/*
+unsigned count_cells (grid_t grid, char state_to_check) {
 
   unsigned ret = 0;
 
@@ -81,10 +116,9 @@ count_cells (grid_t grid, char state_to_check)
  }
   return ret;
 }
-
-void
-randomize_grid (grid_t grid, char* symbols_table)
-{
+*/
+/*
+void randomize_grid (grid_t grid, char* symbols_table) {
 
   static int times = 0;
   
@@ -106,16 +140,6 @@ randomize_grid (grid_t grid, char* symbols_table)
 	      x, y, count_remainings (grid));
 #endif
     
-	  /* if (times % 100 == 0)
-	{
-	  x = 0;
-	}
-      else if (times % 200 == 0)
-	{
-	  y = 0;
-	  times = 0;
-	}
-	*/
 
       grid[x][y] = current_state;
       display_grid (grid);
@@ -151,12 +175,19 @@ randomize_grid (grid_t grid, char* symbols_table)
   times++; 
   return;
 }
-
+*/
 int main (void) {
 
 	grid_t* gridPtr = malloc(sizeof(*gridPtr));
 	
-	init_grid(gridPtr); 
+	int retValue = 0; 
+
+	retValue = init_grid(gridPtr);
+   
+	display_grid(gridPtr);	
+	if(retValue == -1){
+		return EXIT_FAILURE; 
+	}	
 
 	if(gridPtr == NULL){
 		return EXIT_FAILURE; 
