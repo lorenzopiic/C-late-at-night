@@ -36,48 +36,16 @@ typedef struct{
     char * cells; 
 }grid_t; 
 
-unsigned get_terminal_cols_SIZE(void){
-
-       int check= 0; 
-     unsigned ret = 0; 
-
-    struct winsize ws; 
-
-    check = ioctl(STDIN_FILENO,TIOCGWINSZ,&ws);
-    if(check == -1)    {
-        fprintf(stderr,"Error occurred calling ioctl...\n"); 
-        return -1;     
-    } 
-        ret = ws.ws_col; 
-
- return ret;  
+void init_size(grid_t* grid, struct winsize* ws){
+   grid-> cols = ws->ws_col;    
+   grid-> rows = ws->ws_row;  
 }
-
-unsigned get_terminal_rows_SIZE(void){
-
-       int check= 0; 
-     unsigned ret = 0; 
-
-    struct winsize ws; 
-
-    check = ioctl(STDIN_FILENO,TIOCGWINSZ,&ws);
-    if(check == -1)    {
-        fprintf(stderr,"Error occurred calling ioctl...\n"); 
-        return -1;     
-    } 
-        ret = ws.ws_row;  
-
- return ret;  
-}
-
 int init_grid (grid_t* grid){
 
-    grid->cols = GRID_COLS; 
-    grid->rows = GRID_ROWS;
-
-    grid->cells = malloc(sizeof(char)* GRID_CELLS);
+    unsigned grid_cells = grid->cols * grid->rows; 
+    grid->cells = malloc(sizeof(char) * grid_cells);
     if(grid->cells != NULL){    
-        for(unsigned i = 0; i<GRID_CELLS; i++){
+        for(unsigned i = 0; i < grid_cells; i++){
             grid->cells[i] = ALIVE;
         }
     } else {
@@ -89,8 +57,8 @@ int init_grid (grid_t* grid){
     }
 }
 
-char get_cell_state(char* grid,unsigned x, unsigned y){
-    return grid[y * GRID_COLS + x];    
+char get_cell_state(grid_t* grid,unsigned x, unsigned y){
+    return grid->cells[y * grid->cols + x];    
 }
 
 void display_grid (grid_t* grid){
@@ -99,9 +67,9 @@ void display_grid (grid_t* grid){
 #endif
   printf ("\033[H\033[2J\033[3J");
 SKIPCLEAR:
-    for(unsigned i = 0; i< GRID_ROWS;i++){
-        for(unsigned j = 0; j<GRID_COLS;j++){
-            fprintf(stdout,"%c", get_cell_state(grid->cells,i,j)); 
+    for(unsigned i = 0; i< grid->rows;i++){
+        for(unsigned j = 0; j<grid->cols;j++){
+            fprintf(stdout,"%c", get_cell_state(grid,j,i)); 
         }
     printf("\n"); 
     }
@@ -109,40 +77,18 @@ SKIPCLEAR:
 
 int main (void) {
 
-    grid_t* gridPtr = malloc(sizeof(*gridPtr));
+    grid_t grid;     
+    struct winsize ws;
     
-    if(gridPtr == NULL) {
-        perror("Memory allocation error...\n");
-        return EXIT_FAILURE; 
-    }
-  
- 
-   
-    struct winsize* wsPtr = malloc(sizeof(*wsPtr));
-    
-    if(wsPtr == NULL) {
-        perror("Memory allocation error...\n");     
-        return EXIT_FAILURE; 
-    }
-         
-
-
-    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, wsPtr) == -1 ||
-        wsPtr->ws_col == 0 || wsPtr->ws_row == 0){
-            fpritf(stderr,"Error calling ioctl...\n");     
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 ||
+        ws.ws_col == 0 || ws.ws_row == 0){
+            fprintf(stderr,"Error calling ioctl...\n");     
             return EXIT_FAILURE;
     }
-
-    retValue = init_grid(gridPtr);
-
-    display_grid(gridPtr);    
-    if(retValue == -1){
-        return EXIT_FAILURE; 
-    }    
-
-    if(gridPtr == NULL){
-        return EXIT_FAILURE; 
-    }
+    
+   init_size(&grid,&ws); 
+   init_grid(&grid); 
+   display_grid(&grid);    
 
     return 0;
  }
