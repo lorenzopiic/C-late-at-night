@@ -18,15 +18,6 @@ unsigned adjust_size(unsigned size);
 //#define DEBUG
 //#define DEBUGTIMES
 
-/* The animation works properly with odd numbers */ 
-unsigned adjust_size(unsigned size){
-    size = size - (size >> 2);
-
-    if((size & 1) == 0){
-        size++;
-    }
-    return size; 
-}
 
 typedef struct{
     unsigned cols; 
@@ -37,24 +28,29 @@ typedef struct{
 }grid_t; 
 
 void init_size(grid_t* grid, struct winsize* ws){
-   grid-> cols = ws->ws_col;    
-   grid-> rows = ws->ws_row;  
+   
+   grid-> cols = adjust_size(ws->ws_col);    
+   grid-> rows = adjust_size(ws->ws_row);  
 }
-int init_grid (grid_t* grid){
 
-    unsigned grid_cells = grid->cols * grid->rows; 
-    grid->cells = malloc(sizeof(char) * grid_cells);
-    if(grid->cells != NULL){    
-        for(unsigned i = 0; i < grid_cells; i++){
-            grid->cells[i] = ALIVE;
-        }
-    } else {
-        perror("Memory Allocation error...\n");
-        grid->cells = NULL; 
-        free(grid); 
-        grid = NULL; 
-        return -1;         
+unsigned adjust_size(unsigned size) {
+    size -= size >> 2;
+    if ((size & 1) == 0 && size > 1)
+        size--;
+    return size;
+}
+
+int init_grid (grid_t* grid){
+    
+    size_t grid_cells = (size_t)grid->cols * grid->rows;
+    grid->cells = malloc(grid_cells);
+    if (grid->cells == NULL) {
+        perror("Memory allocation error...\n");
+        return -1;
     }
+
+    memset(grid->cells, ALIVE, grid_cells);
+    return 1; 
 }
 
 char get_cell_state(grid_t* grid,unsigned x, unsigned y){
