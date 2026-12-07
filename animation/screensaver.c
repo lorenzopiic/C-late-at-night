@@ -30,7 +30,10 @@ typedef struct{
 void init_size(grid_t* grid, struct winsize* ws){
    
    grid-> cols = adjust_size(ws->ws_col);    
-   grid-> rows = adjust_size(ws->ws_row);  
+   grid-> rows = adjust_size(ws->ws_row);
+   
+   grid->pad_x = center_grid(grid->cols, ws->ws_col);  
+   grid->pad_y = center_grid(grid->cols, ws->ws_row);  
 }
 
 unsigned adjust_size(unsigned size) {
@@ -55,6 +58,57 @@ int init_grid (grid_t* grid){
 
 char get_cell_state(grid_t* grid,unsigned x, unsigned y){
     return grid->cells[y * grid->cols + x];    
+}
+
+/*
+ G = Grid size after passing through adjust_size() that
+ 	 forces the grid to an odd number 
+	 
+ T = Terminal size as returned by ioctl() 
+ 
+ 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 
+ * * * * * * * * * * * 
+ 
+ G is 11
+ T is 21
+
+ T - G is 21 - 11 --> 10 
+ 
+              1 2 3 4 5 6  7  8  9  10 11
+	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 
+0	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
+1	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+2	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
+3	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
+4	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
+5	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  - 
+6 	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  - 
+7	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+8	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+9   - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+10  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+11  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+12	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+13	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+14  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+15  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
+16	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+17	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+18	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+19	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+20	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+
+ */
+
+/*
+
+   grid->pad_x = center_grid(grid->cols, ws->ws_col);  
+   grid->pad_y = center_grid(grid->cols, ws->ws_row);  
+
+*/
+void center_grid(unsigned G, unsigned T) {
+	unsigned padding = T-G; 
+   
 }
 
 void display_grid (grid_t* grid){
