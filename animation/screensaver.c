@@ -133,7 +133,6 @@ SKIPCLEAR:
 		}
     printf("\n"); 
     }
-	for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
 }
 
 int main (void) {
