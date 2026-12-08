@@ -74,6 +74,12 @@ char get_cell_state(grid_t* grid,unsigned x, unsigned y){
 
  T - G is 21 - 11 --> 10 
  
+ padding is (T-G) / 2 so in this case:
+ (21-10) / 2 = 5
+
+ grid interval is [padding, G + padding - 1]
+ so grid is [5, 11 + 5 -1 ] --> [5,15]
+
               1 2 3 4 5 6  7  8  9  10 11
 	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 
 0	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
@@ -119,7 +125,7 @@ SKIPCLEAR:
     for(unsigned i = 0; i< grid->rows;i++){
         for(unsigned j = 0; j<grid->cols+padding;j++){
 			if( j < grid->pad_x || 
-			    j > grid->cols + grid->pad_x ){
+			    j > grid->cols + grid->pad_x - 1 ){
 				printf(" "); 
 			} else  {
 				fprintf(stdout,"%c", get_cell_state(grid,j-grid->pad_x,i)); 
