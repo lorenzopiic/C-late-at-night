@@ -10,7 +10,7 @@ unsigned get_grid_cols_SIZE(void);
 unsigned get_grid_rows_SIZE(void);
 
 unsigned adjust_size(unsigned size);
-
+unsigned center_grid(unsigned G, unsigned T);
 #define ALIVE '*'
 #define DEAD '.'
 #define TIME (useconds_t) 10000
@@ -33,7 +33,7 @@ void init_size(grid_t* grid, struct winsize* ws){
    grid-> rows = adjust_size(ws->ws_row);
    
    grid->pad_x = center_grid(grid->cols, ws->ws_col);  
-   grid->pad_y = center_grid(grid->cols, ws->ws_row);  
+   grid->pad_y = center_grid(grid->rows, ws->ws_row);  
 }
 
 unsigned adjust_size(unsigned size) {
@@ -100,29 +100,34 @@ char get_cell_state(grid_t* grid,unsigned x, unsigned y){
 
  */
 
-/*
-
-   grid->pad_x = center_grid(grid->cols, ws->ws_col);  
-   grid->pad_y = center_grid(grid->cols, ws->ws_row);  
-
-*/
-void center_grid(unsigned G, unsigned T) {
-	unsigned padding = T-G; 
-   
+unsigned center_grid(unsigned G, unsigned T) {
+	unsigned padding = (T-G) / 2; 
+   	return padding; 	
 }
 
 void display_grid (grid_t* grid){
 #ifdef DEBUG
   goto SKIPCLEAR;
 #endif
-  printf ("\033[H\033[2J\033[3J");
+printf ("\033[H\033[2J\033[3J");
 SKIPCLEAR:
+
+  unsigned padding = grid->pad_x * 2; 
+ 
+  for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
+
     for(unsigned i = 0; i< grid->rows;i++){
-        for(unsigned j = 0; j<grid->cols;j++){
-            fprintf(stdout,"%c", get_cell_state(grid,j,i)); 
-        }
+        for(unsigned j = 0; j<grid->cols+padding;j++){
+			if( j < grid->pad_x || 
+			    j > grid->cols + grid->pad_x ){
+				printf(" "); 
+			} else  {
+				fprintf(stdout,"%c", get_cell_state(grid,j-grid->pad_x,i)); 
+        	}
+		}
     printf("\n"); 
     }
+	for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
 }
 
 int main (void) {
@@ -139,6 +144,6 @@ int main (void) {
    init_size(&grid,&ws); 
    init_grid(&grid); 
    display_grid(&grid);    
-
+	
     return 0;
  }
