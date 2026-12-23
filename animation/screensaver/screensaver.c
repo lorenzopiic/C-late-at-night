@@ -5,8 +5,8 @@
 #include<stdlib.h>
 #include<limits.h>
 #include<sys/ioctl.h>
-#include <dbus/dbus.h>       // for dbus_*   
-#include <dbus/dbus-glib.h>  // for dbus_g_*
+//#include <dbus/dbus.h>       // for dbus_*   
+//#include <dbus/dbus-glib.h>  // for dbus_g_*
 
 unsigned get_grid_cols_SIZE(void);
 unsigned get_grid_rows_SIZE(void);
@@ -56,6 +56,7 @@ int init_grid (grid_t* grid){
 
     memset(grid->cells, ALIVE, grid_cells);
     return 1; 
+
 }
 
 char get_cell_state(grid_t* grid,unsigned x, unsigned y){
@@ -119,7 +120,7 @@ void display_grid (grid_t* grid){
 #endif
 printf ("\033[H\033[2J\033[3J");
 SKIPCLEAR:
-
+/*
   unsigned padding = grid->pad_x * 2; 
  
   for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
@@ -135,6 +136,11 @@ SKIPCLEAR:
 		}
     printf("\n"); 
     }
+
+  for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
+
+*/
+ write(STDOUT_FILENO, grid->cells, grid->rows*grid->cols);
 }
 
 int main (void) {
@@ -149,7 +155,8 @@ int main (void) {
     }
     
    init_size(&grid,&ws); 
-   init_grid(&grid); 
+   init_grid(&grid);
+   // check for ret value  //  
    display_grid(&grid);    
 	
     return 0;
