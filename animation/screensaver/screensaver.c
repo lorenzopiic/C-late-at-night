@@ -152,8 +152,8 @@ void display_grid (grid_t* grid){
 #ifdef DEBUG
   goto SKIPCLEAR;
 #endif
-printf ("\033[H\033[2J\033[3J");
-fflush(stdout);
+char buf[4] = "\033[H";
+write(STDOUT_FILENO, buf,3);
 SKIPCLEAR:
  write(STDOUT_FILENO, grid->cells, grid->size);
 }
@@ -176,7 +176,8 @@ int main (void) {
     fprintf(stderr,"Error in init_grid()\n\n");
     return 1;
 }
-   
+   char clear[14] = "\033[H\033[2J\033[3J";
+   write(STDOUT_FILENO,clear,11);  
    display_grid(&grid);    
 	
     return 0;
