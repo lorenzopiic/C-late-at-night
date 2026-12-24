@@ -25,9 +25,12 @@ typedef struct{
     unsigned cols; 
     unsigned rows;
     unsigned pad_x; 
-    unsigned pad_y;  
+    unsigned pad_y; 
+    unsigned size;  
     char * cells; 
 }grid_t; 
+
+/**/ 
 
 void init_size(grid_t* grid, struct winsize* ws){
    
@@ -36,6 +39,10 @@ void init_size(grid_t* grid, struct winsize* ws){
    
    grid->pad_x = center_grid(grid->cols, ws->ws_col);  
    grid->pad_y = center_grid(grid->rows, ws->ws_row);  
+   grid->size =  (grid->cols * grid->rows) + 
+                 (grid->pad_y * 2)         + 
+                 ((grid->pad_x * 2 + 1) * grid->rows);
+ 
 }
 
 unsigned adjust_size(unsigned size) {
@@ -45,18 +52,45 @@ unsigned adjust_size(unsigned size) {
     return size;
 }
 
-int init_grid (grid_t* grid){
-    
-    size_t grid_cells = (size_t)grid->cols * grid->rows;
-    grid->cells = malloc(grid_cells);
+/*
+ I want to use the syscall write();
+
+ To calculate the right amount of space to allocate grid->cells we do: 
+ - Of course we have grid->cols * grid-rows 
+ - row padding of '\n'
+ - cols padding before
+ - cols padding after 
+ - row padding of '\n'
+
+ 'R' is the exact lenght of a ROW: 
+  - pad_x * 2 to get the total row padding
+  - cols for the effective number of cols in a row of the grid
+  - +1 to reserve space for the newline
+*/
+
+int init_grid (grid_t* grid){ 
+    grid->cells = malloc(grid->size);
     if (grid->cells == NULL) {
-        perror("Memory allocation error...\n");
+        perror("Memory allocation error trying to allocate grid->cells...\n");
         return -1;
     }
-
-    memset(grid->cells, ALIVE, grid_cells);
+    unsigned R = grid->pad_x * 2 + grid->cols + 1;  
+    unsigned times = grid->pad_y; 
+    for(unsigned i = 0; i<grid->size; i++ ){
+        if (i < grid->pad_y ||
+            i >= grid->size - grid->pad_y ){
+                grid->cells[i] = '\n';
+       } else if (i == times + R -1){
+            times+= R;
+            grid->cells[i] = '\n'; 
+       } else if ( i < grid->pad_x + times || 
+                i >= grid->cols + grid->pad_x + times){
+                grid->cells[i] = ' ';
+    } else {   
+        grid->cells[i] = DEAD; 
+    }
+}
     return 1; 
-
 }
 
 char get_cell_state(grid_t* grid,unsigned x, unsigned y){
@@ -84,28 +118,28 @@ char get_cell_state(grid_t* grid,unsigned x, unsigned y){
  so grid is [5, 11 + 5 -1 ] --> [5,15]
 
               1 2 3 4 5 6  7  8  9  10 11
-	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 
-0	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
-1	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
-2	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
-3	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
-4	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  - 
-5	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  - 
-6 	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  - 
-7	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-8	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-9   - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-10  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-11  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-12	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-13	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-14  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-15  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -
-16	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
-17	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
-18	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
-19	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
-20	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -
+	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
+0	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+1	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+2	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+3	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n 
+4	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n 
+5	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+6 	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n 
+7	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+8	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+9   - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+10  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+11  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+12	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+13	- - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+14  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+15  - - - - - * * * * * *  *  *  *  *  *  -  -  -  -  -  \n
+16	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+17	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+18	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+19	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
+20	- - - - - - - - - - -  -  -  -  -  -  -  -  -  -  -  \n
 
  */
 
@@ -119,28 +153,9 @@ void display_grid (grid_t* grid){
   goto SKIPCLEAR;
 #endif
 printf ("\033[H\033[2J\033[3J");
+fflush(stdout);
 SKIPCLEAR:
-/*
-  unsigned padding = grid->pad_x * 2; 
- 
-  for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
-
-    for(unsigned i = 0; i< grid->rows;i++){
-        for(unsigned j = 0; j<grid->cols+padding;j++){
-			if( j < grid->pad_x || 
-			    j > grid->cols + grid->pad_x - 1 ){
-				printf(" "); 
-			} else  {
-				fprintf(stdout,"%c", get_cell_state(grid,j-grid->pad_x,i)); 
-        	}
-		}
-    printf("\n"); 
-    }
-
-  for(unsigned p = 0; p<grid->pad_y; p++){ printf("\n"); }
-
-*/
- write(STDOUT_FILENO, grid->cells, grid->rows*grid->cols);
+ write(STDOUT_FILENO, grid->cells, grid->size);
 }
 
 int main (void) {
@@ -155,8 +170,13 @@ int main (void) {
     }
     
    init_size(&grid,&ws); 
-   init_grid(&grid);
-   // check for ret value  //  
+ 
+   int ret = init_grid(&grid);
+   if (ret != 1){
+    fprintf(stderr,"Error in init_grid()\n\n");
+    return 1;
+}
+   
    display_grid(&grid);    
 	
     return 0;
