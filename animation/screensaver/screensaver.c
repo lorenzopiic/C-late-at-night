@@ -15,7 +15,7 @@ unsigned adjust_size(unsigned size);
 unsigned center_grid(unsigned G, unsigned T);
 #define ALIVE '*'
 #define DEAD '.'
-#define TIME (useconds_t) 10000
+#define TIME (useconds_t) 1000
 
 //#define DEBUG
 //#define DEBUGTIMES
@@ -158,6 +158,46 @@ SKIPCLEAR:
  write(STDOUT_FILENO, grid->cells, grid->size);
 }
 
+unsigned count_remainings(grid_t* grid, char state_to_check){
+	
+	unsigned ret = grid->cols * grid->rows; 
+    
+	for(int i = 0; i < grid->size; i++){
+			if(grid->cells[i] == state_to_check){
+				ret--;
+			}
+	}
+        return ret;
+}
+void randomize_grid(grid_t* grid, char current_state){
+
+     static int times = 0;
+
+     while((count_remainings(grid,current_state)) != 0 ){
+		 unsigned x = (rand() % INT_MAX);
+		 if(x >= grid-> cols) {
+			 x = x % grid->cols;
+        } // cols wrap around // 
+        unsigned y = (rand() % INT_MAX);
+		if(y >= grid->rows){
+            y = y % grid->rows;
+        } // rows wrap around // 
+
+#ifdef DEBUG
+		printf("x = %ld\ny = %ld\nremainings = %d\n",
+               x,y,count_remainings(grid));
+#endif
+		if(times % 100 == 0){
+			x = 0;
+       }
+		unsigned R = grid->pad_x * 2 + grid->cols + 1;   // full line  length, '\n' included
+		grid->cells[grid->pad_y + y * R + grid->pad_x + x] = current_state;
+                display_grid(grid);
+				usleep(TIME);
+                times++;
+        }
+}
+
 int main (void) {
 
     grid_t grid;     
@@ -178,7 +218,23 @@ int main (void) {
 }
    char clear[14] = "\033[H\033[2J\033[3J";
    write(STDOUT_FILENO,clear,11);  
-   display_grid(&grid);    
+   
+   int counter = 0;
+   
+   char current_state = ALIVE;
+
+  while(counter < 10){
+	  randomize_grid(&grid,current_state);
+      
+	  if(counter % 2 == 0){
+		  current_state = ALIVE;
+        } else {
+          current_state = DEAD;
+        }
+        counter++;
+    }
+
 	
     return 0;
  }
+
