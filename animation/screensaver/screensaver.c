@@ -155,7 +155,7 @@ void display_grid (grid_t* grid){
 char buf[4] = "\033[H";
 write(STDOUT_FILENO, buf,3);
 SKIPCLEAR:
- write(STDOUT_FILENO, grid->cells, grid->size);
+ write(STDOUT_FILENO, grid->cells, grid->size-1);
 }
 
 unsigned count_remainings(grid_t* grid, char state_to_check){
@@ -185,16 +185,16 @@ void randomize_grid(grid_t* grid, char current_state){
 
 #ifdef DEBUG
 		printf("x = %ld\ny = %ld\nremainings = %d\n",
-               x,y,count_remainings(grid));
+               x,y,count_remainings(grid,state_to_check));
 #endif
 		if(times % 100 == 0){
 			x = 0;
        }
 		unsigned R = grid->pad_x * 2 + grid->cols + 1;   // full line  length, '\n' included
 		grid->cells[grid->pad_y + y * R + grid->pad_x + x] = current_state;
-                display_grid(grid);
-				usleep(TIME);
-                times++;
+        display_grid(grid);
+		usleep(TIME);
+        times++;
         }
 }
 
@@ -232,6 +232,7 @@ int main (void) {
           current_state = DEAD;
         }
         counter++;
+        write(STDOUT_FILENO,clear,11);  
     }
 
 	
